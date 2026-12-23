@@ -12,6 +12,7 @@ import {
 import type { RoomData, SessionUser } from "./types";
 
 const API = "/api/crm";
+export const WRONG_LOGIN = "Wrong email or password.";
 const TOKEN_KEY = "salesroom.token";
 const USER_KEY = "salesroom.user";
 
@@ -60,7 +61,8 @@ export async function loginLive(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error("Login failed");
+  if (res.status === 401) throw new Error(WRONG_LOGIN);
+  if (!res.ok) throw new Error("CRM server not reachable");
   const data = await res.json();
   return {
     token: data.token as string,

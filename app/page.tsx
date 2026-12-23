@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEMO_PASSWORD, DEMO_USERS } from "@/lib/seed";
-import { clearSession, loginLive, saveSession } from "@/lib/crm";
+import { WRONG_LOGIN, clearSession, loginLive, saveSession } from "@/lib/crm";
 import { TopBar } from "@/components/room";
 import type { SessionUser } from "@/lib/types";
 
@@ -52,7 +52,13 @@ export default function Home() {
       const live = await loginLive(e, password);
       saveSession(live.token, { ...user, name: live.user.name });
       setNote("Signed in against the live CRM server.");
-    } catch {
+    } catch (err) {
+      const rejected = err instanceof Error && err.message === WRONG_LOGIN;
+      if (rejected || !demo || password !== DEMO_PASSWORD) {
+        setNote(WRONG_LOGIN);
+        setBusy(false);
+        return;
+      }
       // CRM binary not running: fall back to the bundled seed data.
       saveSession("seed-demo", user);
       setNote("CRM server not reachable — running on the bundled seed data (identical to the live API).");

@@ -41,9 +41,13 @@ export default function SellerPage() {
 
   useEffect(() => {
     const u = getSessionUser();
-    if (u) setUserName(u.name);
+    if (u?.role !== "rep") {
+      router.replace(u ? "/buyer" : "/");
+      return;
+    }
+    setUserName(u.name);
     loadRoomData().then(setData);
-  }, []);
+  }, [router]);
 
   // Seed per-account local state on first visit to an account.
   useEffect(() => {
