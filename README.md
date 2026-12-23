@@ -59,6 +59,10 @@ checklist changes, and activity are saved in the browser, per account.
 If the CRM server is not running, the app uses the same seed data built in,
 and the header says so.
 
+## AI tools used
+
+- Claude Code — code generation and iteration support while building the app.
+
 ## Libraries and APIs
 
 - Next.js, React, Tailwind CSS
