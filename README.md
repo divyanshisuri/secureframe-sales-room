@@ -53,6 +53,8 @@ Seller Portal (`/seller`) — mission control for the rep:
   (score under 50) are flagged, and the Economic Buyer gap is called out.
 - **C. Content Hub** — all 16 real content assets, with a working YouTube
   video player. Watch progress is saved and surfaced in the activity feed.
+  The featured demo is the Analytics Dashboard Walkthrough; the seed video
+  links are placeholders from the CRM.
 - **D. Deal Overview and Timeline** — stage, amount, close date, days in
   stage, next step, competitors, and a mutual action plan checklist both
   sides can check off.

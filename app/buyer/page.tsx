@@ -121,7 +121,9 @@ export default function BuyerPage() {
   const newSinceVisit = lastVisit
     ? activity.filter((a) => new Date(a.at).getTime() > new Date(lastVisit).getTime())
     : [];
-  const videos = all.filter((c) => c.type === "video");
+  const videos = all
+    .filter((c) => c.type === "video")
+    .sort((a, b) => (a.id === "cnt_011" ? -1 : b.id === "cnt_011" ? 1 : 0));
 
   return (
     <div className="min-h-screen pb-16">
@@ -279,6 +281,7 @@ export default function BuyerPage() {
             {videos.length > 0 && (
               <div className="mt-6">
                 <SectionTitle title="Product demos" sub="Watch, tailored to your business and the features that matter most to your team." />
+                <p className="mb-3 text-xs text-gray-400">Demo videos are placeholder links from the CRM seed data.</p>
                 <div className="grid gap-4 md:grid-cols-2">
                   {videos.slice(0, 2).map((v) => (
                     <VideoPlayer key={v.id} item={v} accountId={account.id} actor={userName} onWatch={onWatch} />
