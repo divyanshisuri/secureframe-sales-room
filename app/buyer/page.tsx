@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { clearSession, formatMoney, getSessionUser, loadRoomData } from "@/lib/crm";
 import {
   DEFAULT_CONFIG,
+  DEFAULT_STEPS,
   FEATURED_VIDEO_ID,
   activityKey,
   checklistKey,
@@ -18,15 +19,6 @@ import {
 } from "@/lib/store";
 import type { ContentItem, RoomData } from "@/lib/types";
 import { Badge, ContentCard, SectionTitle, TopBar, VideoPlayer } from "@/components/room";
-
-const DEFAULT_STEPS = [
-  "Send revised pricing proposal",
-  "Champion shares room with Economic Buyer",
-  "Technical deep-dive with the evaluation team",
-  "Security review sign-off",
-  "Contract and legal review",
-  "Close and kickoff",
-];
 
 export default function BuyerPage() {
   const router = useRouter();
@@ -326,7 +318,7 @@ export default function BuyerPage() {
             <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
               <SectionTitle title="Next steps — our shared plan" sub="Check things off as they happen. Your rep sees the same list." />
               <ul className="space-y-2">
-                {DEFAULT_STEPS.map((s) => (
+                {[...DEFAULT_STEPS, ...config.nextSteps].map((s) => (
                   <li key={s} className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"

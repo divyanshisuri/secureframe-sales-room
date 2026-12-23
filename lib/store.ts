@@ -14,7 +14,7 @@ export interface ActivityEvent {
 export interface RoomConfig {
   modules: Record<string, boolean>;
   featured: string[]; // content ids featured in the buyer room
-  nextSteps: string[];
+  nextSteps: string[]; // steps the rep added to the shared plan
   championKit: boolean;
 }
 
@@ -27,6 +27,15 @@ export interface Note {
 }
 
 export const FEATURED_VIDEO_ID = "cnt_011"; // Analytics Dashboard Walkthrough
+
+export const DEFAULT_STEPS = [
+  "Send revised pricing proposal",
+  "Champion shares room with Economic Buyer",
+  "Technical deep-dive with the evaluation team",
+  "Security review sign-off",
+  "Contract and legal review",
+  "Close and kickoff",
+];
 
 export const DEFAULT_CONFIG: RoomConfig = {
   modules: {

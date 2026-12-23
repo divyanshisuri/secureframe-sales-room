@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { clearSession, formatMoney, getSessionUser, loadRoomData } from "@/lib/crm";
 import {
   DEFAULT_CONFIG,
+  DEFAULT_STEPS,
   FEATURED_VIDEO_ID,
   activityKey,
   checklistKey,
@@ -23,15 +24,6 @@ import type { ContentItem, RoomData } from "@/lib/types";
 import { Badge, ContentCard, SectionTitle, TopBar, VideoPlayer, typeIcon } from "@/components/room";
 
 const STAGES = ["Discovery", "Technical Evaluation", "Proposal", "Negotiation"];
-const DEFAULT_STEPS = [
-  "Send revised pricing proposal",
-  "Champion shares room with Economic Buyer",
-  "Technical deep-dive with the evaluation team",
-  "Security review sign-off",
-  "Contract and legal review",
-  "Close and kickoff",
-];
-
 export default function SellerPage() {
   const router = useRouter();
   const [data, setData] = useState<RoomData | null>(null);
@@ -40,7 +32,7 @@ export default function SellerPage() {
   const [notes, setNotes] = useLocal<Note[]>(notesKey(accountId), []);
   const [activity, setActivity] = useLocal<ActivityEvent[]>(activityKey(accountId), []);
   const [checked, setChecked] = useLocal<Record<string, boolean>>(checklistKey(accountId), {});
-  const [steps, setSteps] = useState<string[]>(DEFAULT_STEPS);
+  const steps = [...DEFAULT_STEPS, ...config.nextSteps];
   const [newStep, setNewStep] = useState("");
   const [newNote, setNewNote] = useState("");
   const [newNoteTag, setNewNoteTag] = useState<Note["tag"]>("Strategy");
@@ -132,6 +124,13 @@ export default function SellerPage() {
     setNotes([{ id: uid(), at: new Date().toISOString(), author: userName, tag: newNoteTag, text: newNote.trim() }, ...notes]);
     record(`added an internal ${newNoteTag.toLowerCase()} note`, "note");
     setNewNote("");
+  };
+
+  const addStep = () => {
+    const step = newStep.trim();
+    if (!step || steps.includes(step)) return;
+    setConfig({ ...config, nextSteps: [...config.nextSteps, step] });
+    setNewStep("");
   };
 
   const moduleOn = (key: string) => config.modules[key] !== false;
@@ -386,20 +385,13 @@ export default function SellerPage() {
                   value={newStep}
                   onChange={(e) => setNewStep(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && newStep.trim()) {
-                      setSteps([...steps, newStep.trim()]);
-                      setNewStep("");
-                    }
+                    if (e.key === "Enter") addStep();
                   }}
                   placeholder="Add a next step…"
                   className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
                 />
                 <button
-                  onClick={() => {
-                    if (!newStep.trim()) return;
-                    setSteps([...steps, newStep.trim()]);
-                    setNewStep("");
-                  }}
+                  onClick={addStep}
                   className="rounded-full bg-green-700 px-3 py-1.5 text-xs font-semibold text-white"
                 >
                   Add
