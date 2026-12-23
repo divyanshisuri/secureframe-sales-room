@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { clearSession, formatMoney, getSessionUser, loadRoomData } from "@/lib/crm";
 import {
   DEFAULT_CONFIG,
+  FEATURED_VIDEO_ID,
   activityKey,
   checklistKey,
   configKey,
@@ -123,7 +124,7 @@ export default function BuyerPage() {
     : [];
   const videos = all
     .filter((c) => c.type === "video")
-    .sort((a, b) => (a.id === "cnt_011" ? -1 : b.id === "cnt_011" ? 1 : 0));
+    .sort((a, b) => (a.id === FEATURED_VIDEO_ID ? -1 : b.id === FEATURED_VIDEO_ID ? 1 : 0));
 
   return (
     <div className="min-h-screen pb-16">

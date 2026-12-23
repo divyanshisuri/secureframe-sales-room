@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { clearSession, formatMoney, getSessionUser, loadRoomData } from "@/lib/crm";
 import {
   DEFAULT_CONFIG,
+  FEATURED_VIDEO_ID,
   activityKey,
   checklistKey,
   configKey,
@@ -77,6 +78,8 @@ export default function SellerPage() {
   const enrichment = account ? data?.enrichment[account.id] : undefined;
   const featured = (data?.content ?? []).filter((c) => config.featured.includes(c.id));
   const rest = (data?.content ?? []).filter((c) => !config.featured.includes(c.id));
+  const featuredVideos = featured.filter((c) => c.type === "video");
+  const featuredVideo = featuredVideos.find((c) => c.id === FEATURED_VIDEO_ID) ?? featuredVideos[0];
   const champion = contacts.find((c) => c.role === "Champion");
   const econBuyer = contacts.find((c) => c.role === "Economic Buyer");
   const watchMap = useMemo(() => {
@@ -320,10 +323,10 @@ export default function SellerPage() {
           {moduleOn("content") && (
             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm lg:col-span-2">
               <SectionTitle title="C · Content Hub" sub="What the buyer sees, in the order you featured it. Watch progress lands in the activity feed." />
-              {featured.filter((c) => c.type === "video")[0] && (
+              {featuredVideo && (
                 <div className="mb-4 max-w-xl">
                   <VideoPlayer
-                    item={featured.filter((c) => c.type === "video")[0]}
+                    item={featuredVideo}
                     accountId={account.id}
                     actor={champion ? `${champion.first_name} ${champion.last_name}` : "Buyer"}
                     onWatch={onWatch}

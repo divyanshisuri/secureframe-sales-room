@@ -26,6 +26,8 @@ export interface Note {
   text: string;
 }
 
+export const FEATURED_VIDEO_ID = "cnt_011"; // Analytics Dashboard Walkthrough
+
 export const DEFAULT_CONFIG: RoomConfig = {
   modules: {
     snapshot: true,
