@@ -102,6 +102,7 @@ export default function BuyerPage() {
     record(pct >= 100 ? `finished watching ${item.title}` : `watched ${item.title} (${pct}%)`, "watch");
   };
 
+  const moduleOn = (key: string) => config.modules[key] !== false;
   const all = data.content ?? [];
   const featured = all.filter((c) => config.featured.includes(c.id));
   const rest = all.filter((c) => !config.featured.includes(c.id));
@@ -271,7 +272,7 @@ export default function BuyerPage() {
             )}
 
             {/* Video rail */}
-            {videos.length > 0 && (
+            {moduleOn("content") && videos.length > 0 && (
               <div className="mt-6">
                 <SectionTitle title="Product demos" sub="Watch, tailored to your business and the features that matter most to your team." />
                 <p className="mb-3 text-xs text-gray-400">Demo videos are placeholder links from the CRM seed data.</p>
@@ -284,64 +285,70 @@ export default function BuyerPage() {
             )}
 
             {/* Filters + grid */}
-            <div className="mt-8 flex flex-wrap gap-2">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search resources…"
-                className="min-w-48 flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm sm:max-w-xs"
-              />
-              {["all", "video", "document", "case_study", "one_pager"].map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTypeFilter(t)}
-                  className={`rounded-full px-3 py-2 text-xs font-semibold ${typeFilter === t ? "bg-green-700 text-white" : "border border-gray-300 bg-white"}`}
-                >
-                  {t === "all" ? "All" : t === "case_study" ? "Case studies" : t === "one_pager" ? "One-pagers" : t === "video" ? "Videos" : "Documents"}
-                </button>
-              ))}
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {shown.map((c) => (
-                <ContentCard
-                  key={c.id}
-                  item={c}
-                  featured={config.featured.includes(c.id)}
-                  watchedPct={watchMap[c.id]}
-                  onOpen={openContent}
-                />
-              ))}
-              {shown.length === 0 && <p className="text-sm text-gray-400">No resources match that filter.</p>}
-            </div>
+            {moduleOn("content") && (
+              <>
+                <div className="mt-8 flex flex-wrap gap-2">
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search resources…"
+                    className="min-w-48 flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm sm:max-w-xs"
+                  />
+                  {["all", "video", "document", "case_study", "one_pager"].map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setTypeFilter(t)}
+                      className={`rounded-full px-3 py-2 text-xs font-semibold ${typeFilter === t ? "bg-green-700 text-white" : "border border-gray-300 bg-white"}`}
+                    >
+                      {t === "all" ? "All" : t === "case_study" ? "Case studies" : t === "one_pager" ? "One-pagers" : t === "video" ? "Videos" : "Documents"}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((c) => (
+                    <ContentCard
+                      key={c.id}
+                      item={c}
+                      featured={config.featured.includes(c.id)}
+                      watchedPct={watchMap[c.id]}
+                      onOpen={openContent}
+                    />
+                  ))}
+                  {shown.length === 0 && <p className="text-sm text-gray-400">No resources match that filter.</p>}
+                </div>
+              </>
+            )}
 
             {/* Mutual action plan, buyer side */}
-            <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-              <SectionTitle title="Next steps — our shared plan" sub="Check things off as they happen. Your rep sees the same list." />
-              <ul className="space-y-2">
-                {[...DEFAULT_STEPS, ...config.nextSteps].map((s) => (
-                  <li key={s} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={!!checked[s]}
-                      onChange={() => {
-                        const next = { ...checked, [s]: !checked[s] };
-                        setChecked(next);
-                        record(`${next[s] ? "completed" : "reopened"}: ${s}`, "checklist");
-                      }}
-                      className="h-4 w-4"
-                    />
-                    <span className={checked[s] ? "text-gray-400 line-through" : ""}>{s}</span>
-                  </li>
-                ))}
-              </ul>
-              {opp && (
-                <p className="mt-3 text-xs text-gray-500">
-                  Current next step from your rep: {opp.next_step} · Close date {opp.close_date}
-                </p>
-              )}
-            </div>
+            {moduleOn("timeline") && (
+              <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                <SectionTitle title="Next steps — our shared plan" sub="Check things off as they happen. Your rep sees the same list." />
+                <ul className="space-y-2">
+                  {[...DEFAULT_STEPS, ...config.nextSteps].map((s) => (
+                    <li key={s} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={!!checked[s]}
+                        onChange={() => {
+                          const next = { ...checked, [s]: !checked[s] };
+                          setChecked(next);
+                          record(`${next[s] ? "completed" : "reopened"}: ${s}`, "checklist");
+                        }}
+                        className="h-4 w-4"
+                      />
+                      <span className={checked[s] ? "text-gray-400 line-through" : ""}>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+                {opp && (
+                  <p className="mt-3 text-xs text-gray-500">
+                    Current next step from your rep: {opp.next_step} · Close date {opp.close_date}
+                  </p>
+                )}
+              </div>
+            )}
 
-            {champion && (
+            {moduleOn("stakeholders") && champion && (
               <p className="mt-4 text-xs text-gray-400">
                 Your team in this room: {contacts.map((c) => `${c.first_name} ${c.last_name} (${c.role})`).join(" · ")}
               </p>
