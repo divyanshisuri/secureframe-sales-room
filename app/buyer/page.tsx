@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clearSession, formatMoney, getSessionUser, loadRoomData } from "@/lib/crm";
 import {
@@ -10,6 +10,7 @@ import {
   activityKey,
   checklistKey,
   configKey,
+  lastVisitKey,
   seedActivity,
   uid,
   useLocal,
@@ -23,7 +24,9 @@ import { Badge, ContentCard, SectionTitle, TopBar, VideoPlayer } from "@/compone
 export default function BuyerPage() {
   const router = useRouter();
   const [data, setData] = useState<RoomData | null>(null);
-  const [userName, setUserName] = useState("David");
+  const [userName, setUserName] = useState("David Park");
+  const [previewing, setPreviewing] = useState(false);
+  const visitLogged = useRef(false);
   const [accountId, setAccountId] = useState("acc_001");
   const [tab, setTab] = useState<"resources" | "security" | "quotes">("resources");
   const [videoOpen, setVideoOpen] = useState<ContentItem | null>(null);
@@ -36,16 +39,20 @@ export default function BuyerPage() {
 
   useEffect(() => {
     const u = getSessionUser();
-    if (u) {
-      setUserName(u.name.split(" ")[0]);
-      if (u.accountId) setAccountId(u.accountId);
-    }
+    const isRep = u?.role === "rep";
+    const previewId = new URLSearchParams(window.location.search).get("account");
+    const id = (isRep ? previewId : u?.accountId) ?? "acc_001";
+    if (u) setUserName(u.name);
+    setPreviewing(isRep);
+    setAccountId(id);
     loadRoomData().then(setData);
-    const lv = window.localStorage.getItem(`salesroom.lastvisit.${accountId}`);
-    setLastVisit(lv);
-    window.localStorage.setItem(`salesroom.lastvisit.${accountId}`, new Date().toISOString());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountId]);
+    // Only real buyer visits count, once per page load.
+    if (!isRep && !visitLogged.current) {
+      visitLogged.current = true;
+      setLastVisit(window.localStorage.getItem(lastVisitKey(id)));
+      window.localStorage.setItem(lastVisitKey(id), new Date().toISOString());
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined" && !window.localStorage.getItem(activityKey(accountId))) {
@@ -65,6 +72,7 @@ export default function BuyerPage() {
   );
   const opp = opps[0];
   const champion = contacts.find((c) => c.role === "Champion");
+  const firstName = previewing && champion ? champion.first_name : userName.split(" ")[0];
   const rep = account?.account_owner ?? "Sarah Chen";
   const watchMap = useMemo(() => {
     if (typeof window === "undefined") return {} as Record<string, number>;
@@ -113,7 +121,7 @@ export default function BuyerPage() {
     return true;
   });
   const newSinceVisit = lastVisit
-    ? activity.filter((a) => new Date(a.at).getTime() > new Date(lastVisit).getTime())
+    ? activity.filter((a) => a.actor !== userName && new Date(a.at).getTime() > new Date(lastVisit).getTime())
     : [];
   const videos = all
     .filter((c) => c.type === "video")
@@ -133,7 +141,7 @@ export default function BuyerPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-6 px-4 py-10">
           <div className="max-w-xl">
             <p className="text-sm font-semibold opacity-80">✓ {account.name.toLowerCase()}</p>
-            <h1 className="mt-1 font-serif text-4xl font-bold">Welcome, {userName}</h1>
+            <h1 className="mt-1 font-serif text-4xl font-bold">Welcome, {firstName}</h1>
             <p className="mt-3 text-sm leading-relaxed text-white/85">
               We are excited to partner with you on your compliance journey. This digital sales room has
               everything you need to evaluate {account.name === "Meridian Robotics" ? "Secureframe" : "Secureframe"} and
@@ -169,7 +177,7 @@ export default function BuyerPage() {
               </div>
             </div>
             <p className="mt-2 text-xs text-white/75">+1 (415) 555-1234</p>
-            <p className="text-xs text-white/75">sarah.chen@salesroom.io</p>
+            <p className="text-xs text-white/75">{rep.toLowerCase().replace(" ", ".")}@salesroom.io</p>
             <button
               onClick={() => alert("Meeting request noted — your rep will confirm a time by email.")}
               className="mt-3 w-full rounded-lg border border-white/50 py-1.5 text-xs font-semibold hover:bg-white/10"
@@ -239,7 +247,7 @@ export default function BuyerPage() {
 
             {config.championKit && (
               <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4">
-                <p className="text-sm font-semibold text-green-900">📦 Champion kit — built for {userName} to share internally</p>
+                <p className="text-sm font-semibold text-green-900">📦 Champion kit — built for {firstName} to share internally</p>
                 <p className="mt-1 text-xs leading-relaxed text-green-900/80">
                   Forward this room to anyone at {account.name}. The one-page summary below is the fastest way to
                   bring a colleague up to speed — it covers what Secureframe does, what it costs, and what happens next.
@@ -278,7 +286,7 @@ export default function BuyerPage() {
                 <p className="mb-3 text-xs text-gray-400">Demo videos are placeholder links from the CRM seed data.</p>
                 <div className="grid gap-4 md:grid-cols-2">
                   {videos.slice(0, 2).map((v) => (
-                    <VideoPlayer key={v.id} item={v} accountId={account.id} actor={userName} onWatch={onWatch} />
+                    <VideoPlayer key={v.id} item={v} accountId={account.id} actor={firstName} onWatch={onWatch} preview={previewing} />
                   ))}
                 </div>
               </div>
@@ -433,7 +441,7 @@ export default function BuyerPage() {
       {videoOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setVideoOpen(null)}>
           <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <VideoPlayer item={videoOpen} accountId={account.id} actor={userName} onWatch={onWatch} />
+            <VideoPlayer item={videoOpen} accountId={account.id} actor={firstName} onWatch={onWatch} preview={previewing} />
             <button onClick={() => setVideoOpen(null)} className="mt-3 w-full rounded-full bg-white py-2 text-sm font-semibold text-gray-700">
               Close
             </button>

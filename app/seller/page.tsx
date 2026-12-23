@@ -152,7 +152,7 @@ export default function SellerPage() {
               {data.live ? "● Live CRM" : "● Seed data"}
             </span>
             <button
-              onClick={() => router.push("/buyer")}
+              onClick={() => router.push(`/buyer?account=${accountId}`)}
               className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-green-900 hover:bg-green-50"
             >
               Preview as buyer →
