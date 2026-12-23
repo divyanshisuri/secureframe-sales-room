@@ -115,14 +115,14 @@ export default function SellerPage() {
 
   const record = (text: string, kind: ActivityEvent["kind"], actor = userName) => {
     const ev: ActivityEvent = { id: uid(), at: new Date().toISOString(), actor, text, kind };
-    setActivity([ev, ...activity].slice(0, 30));
+    setActivity((prev) => [ev, ...prev].slice(0, 30));
   };
 
   const openContent = (item: ContentItem) => {
     if (item.type === "video") {
       setVideoOpen(item);
     } else {
-      record(`${userName} shared ${item.title} with the buyer`, "view");
+      record(`opened ${item.title}`, "view");
       window.open(item.url, "_blank");
     }
   };
@@ -135,7 +135,7 @@ export default function SellerPage() {
   const addNote = () => {
     if (!newNote.trim()) return;
     setNotes([{ id: uid(), at: new Date().toISOString(), author: userName, tag: newNoteTag, text: newNote.trim() }, ...notes]);
-    record(`${userName} added an internal ${newNoteTag.toLowerCase()} note`, "note");
+    record(`added an internal ${newNoteTag.toLowerCase()} note`, "note");
     setNewNote("");
   };
 
@@ -378,7 +378,7 @@ export default function SellerPage() {
                       onChange={() => {
                         const next = { ...checked, [s]: !checked[s] };
                         setChecked(next);
-                        record(`${userName} ${next[s] ? "completed" : "reopened"}: ${s}`, "checklist");
+                        record(`${next[s] ? "completed" : "reopened"}: ${s}`, "checklist");
                       }}
                       className="h-4 w-4"
                     />

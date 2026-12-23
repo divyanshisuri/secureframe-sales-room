@@ -94,7 +94,7 @@ export default function BuyerPage() {
 
   const record = (text: string, kind: ActivityEvent["kind"]) => {
     const ev: ActivityEvent = { id: uid(), at: new Date().toISOString(), actor: userName, text, kind };
-    setActivity([ev, ...activity].slice(0, 30));
+    setActivity((prev) => [ev, ...prev].slice(0, 30));
   };
 
   const openContent = (item: ContentItem) => {

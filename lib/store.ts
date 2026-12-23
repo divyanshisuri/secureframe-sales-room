@@ -60,15 +60,26 @@ function write(key: string, value: unknown) {
   }
 }
 
-export function useLocal<T>(key: string, fallback: T): [T, (v: T) => void] {
+export function useLocal<T>(key: string, fallback: T): [T, (v: T | ((prev: T) => T)) => void] {
   const [value, setValue] = useState<T>(() => read(key, fallback));
   useEffect(() => {
     setValue(read(key, fallback));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  const set = (v: T) => {
-    setValue(v);
-    write(key, v);
+  // Pick up changes made in another tab (seller and buyer side by side).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === key) setValue(read(key, fallback));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const set = (v: T | ((prev: T) => T)) => {
+    // Updaters get the saved value, so a late callback cannot drop newer entries.
+    const next = typeof v === "function" ? (v as (prev: T) => T)(read(key, fallback)) : v;
+    setValue(next);
+    write(key, next);
   };
   return [value, set];
 }
