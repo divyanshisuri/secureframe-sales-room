@@ -85,11 +85,13 @@ export function VideoPlayer({
   accountId,
   actor,
   onWatch,
+  preview = false,
 }: {
   item: ContentItem;
   accountId: string;
   actor: string;
   onWatch?: (item: ContentItem, pct: number) => void;
+  preview?: boolean; // the rep is watching, so do not count it as buyer progress
 }) {
   const id = youtubeId(item.url);
   const [playing, setPlaying] = useState(false);
@@ -107,7 +109,8 @@ export function VideoPlayer({
       }
     } catch {}
     return () => {
-      if (timer.current) clearInterval(timer.current);
+      // Closing the player mid-video counts as a pause.
+      if (timer.current) stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id, accountId]);
@@ -125,23 +128,25 @@ export function VideoPlayer({
 
   const start = () => {
     setPlaying(true);
+    if (preview || pctRef.current >= 100) return;
     if (timer.current) clearInterval(timer.current);
     timer.current = setInterval(() => {
       const next = Math.min(100, pctRef.current + 2);
       save(next);
-      if (next >= 100 && timer.current) {
-        clearInterval(timer.current);
-        onWatch?.(item, 100);
-      } else if (next % 10 === 0) {
-        onWatch?.(item, next);
-      }
+      if (next >= 100) stopTimer();
     }, 1000);
+  };
+
+  const stopTimer = () => {
+    if (!timer.current) return;
+    clearInterval(timer.current);
+    timer.current = null;
+    if (pctRef.current > 0) onWatch?.(item, pctRef.current);
   };
 
   const stop = () => {
     setPlaying(false);
-    if (timer.current) clearInterval(timer.current);
-    if (pctRef.current > 0) onWatch?.(item, pctRef.current);
+    stopTimer();
   };
 
   return (
@@ -188,7 +193,7 @@ export function VideoPlayer({
             </button>
           ) : (
             <button onClick={start} className="rounded-full bg-green-700 px-3 py-1 text-xs font-semibold text-white hover:bg-green-800">
-              {pct > 0 && pct < 100 ? `Resume · ${pct}%` : pct >= 100 ? "Watch again" : "Watch"}
+              {preview ? "Preview" : pct > 0 && pct < 100 ? `Resume · ${pct}%` : pct >= 100 ? "Watch again" : "Watch"}
             </button>
           )}
         </div>

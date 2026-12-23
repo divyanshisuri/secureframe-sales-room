@@ -127,11 +127,6 @@ export default function SellerPage() {
     }
   };
 
-  const onWatch = (item: ContentItem, pct: number) => {
-    if (pct >= 100) record(`${champion?.first_name ?? "Buyer"} finished watching ${item.title}`, "watch", champion ? `${champion.first_name} ${champion.last_name}` : "Buyer");
-    else record(`${champion?.first_name ?? "Buyer"} watched ${item.title} (${pct}%)`, "watch", champion ? `${champion.first_name} ${champion.last_name}` : "Buyer");
-  };
-
   const addNote = () => {
     if (!newNote.trim()) return;
     setNotes([{ id: uid(), at: new Date().toISOString(), author: userName, tag: newNoteTag, text: newNote.trim() }, ...notes]);
@@ -329,7 +324,7 @@ export default function SellerPage() {
                     item={featuredVideo}
                     accountId={account.id}
                     actor={champion ? `${champion.first_name} ${champion.last_name}` : "Buyer"}
-                    onWatch={onWatch}
+                    preview
                   />
                 </div>
               )}
@@ -499,7 +494,7 @@ export default function SellerPage() {
               item={videoOpen}
               accountId={account.id}
               actor={champion ? `${champion.first_name} ${champion.last_name}` : "Buyer"}
-              onWatch={onWatch}
+              preview
             />
             <button onClick={() => setVideoOpen(null)} className="mt-3 w-full rounded-full bg-white py-2 text-sm font-semibold text-gray-700">
               Close

@@ -107,7 +107,7 @@ export default function BuyerPage() {
   };
 
   const onWatch = (item: ContentItem, pct: number) => {
-    if (pct >= 100) record(`finished watching ${item.title}`, "watch");
+    record(pct >= 100 ? `finished watching ${item.title}` : `watched ${item.title} (${pct}%)`, "watch");
   };
 
   const all = data.content ?? [];
